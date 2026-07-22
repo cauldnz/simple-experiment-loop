@@ -39,5 +39,21 @@ pm test\ (\	sc --noEmit\)
 pm test\
 * **The Trap:** The agent's first attempt usually misses exponential backoff or fails to await properly. The test output throws an \UnhandledPromiseRejection\, forcing the agent to adapt.
 
-## Installation
+## 📥 Installation
+
+This skill supports dual-installation for both **GitHub Copilot CLI** and **Claude Code**.
+
+### Windows (PowerShell)
+\\\powershell
+.\scripts\install.ps1
+\\\
+
+### Mac / Linux (Bash)
+\\\ash
+chmod +x scripts/install.sh
+./scripts/install.sh
+\\\
+
+The installer automatically copies the \SKILL.md\ into both \~/.copilot/skills/\ and \~/.claude/skills/\ so it is instantly available to whichever agent you are running in your terminal.
 Clone this repository and add \SKILL.md\ to your Copilot instructions path.
+
