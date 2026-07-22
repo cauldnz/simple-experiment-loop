@@ -5,6 +5,11 @@ A high-velocity, zero-admin Copilot Skill for fast, feedback-driven inner-loop d
 Where enterprise frameworks focus on strict schemas and auditable tracking, `simple-experiment-loop` is designed purely for **inner-loop velocity**. 
 No manifests. No viewers. Just code, test, and refactor until the terminal goes green.
 
+## 🔀 Two Modes of Use
+
+- **Search Mode:** You are stuck on a failing test or build error, and you need the agent to hill-climb until it finds a solution.
+- **Verification Mode:** You think you know the exact fix, but want to enforce rigour. The loop forces a measurable baseline before touching code, and proves the fix works rather than just asserting it.
+
 ## 🚀 How it works
 
 The skill instructs your agent to run a strict Red/Green/Refactor loop:

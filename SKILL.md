@@ -14,6 +14,7 @@ If your success signal is subjective (e.g. aesthetic choices, generative art), c
 The loop is only as good as the command. 
 - **Multi-sample, not single-sample:** Judging one artifact chases noise; use fixed hold-out cases.
 - **Named faults, not a scalar:** `seed[0] primary_pct=3 (want 6..24)` maps onto a parameter; "7/10" is unactionable.
+- **Report every violation, not just the first:** Seeing all faults at once reveals collateral damage from your last mutation, and stops the loop from fixing them one slow round at a time.
 - **Gates you cannot tune to pass.**
 
 ## 1. Baseline
@@ -21,9 +22,10 @@ The loop is only as good as the command.
 Before changing any code, establish the **red** state.
 
 1. Identify the **Target** (the file or files to be modified) and the **Feedback Command** (the terminal command that evaluates success, e.g., `npm test`, `pytest`, `cargo build`). Ask the user if these are not obvious. If no Feedback Command exists yet, **author it before establishing the baseline.** Writing the gate is setup, not part of the loop — the "do not edit files outside the Target" rule applies only once the loop is running.
-2. Run the Feedback Command.
+2. State the **provenance of each threshold** — where the bound comes from in the domain, not from where the current output happens to sit. A gate authored by the same agent that will write the fix is only as trustworthy as its stated rationale.
+3. Run the Feedback Command.
 
-*Completion criterion:* You have captured the terminal output showing the baseline failure, error count, or performance metric.
+*Completion criterion:* You have captured and retained the terminal output showing the baseline failure, error count, or performance metric.
 
 ## 2. The Inner Loop
 
@@ -31,18 +33,18 @@ Execute the following **tight** loop without stopping to ask the user, until the
 
 **INTEGRITY RULE:** Never edit the Feedback Command or loosen its thresholds to achieve green. Adding a **new, stricter** gate is legitimate; **loosening** an existing one to reach green is not. If you believe the gate is wrong, stop and tell the user.
 
-1. **Mutate:** Edit the Target to resolve the specific errors identified in the previous run. Do not edit files outside the Target.
+1. **Mutate:** Edit the Target to resolve the specific errors identified in the previous run. Do not edit files outside the Target. If the correct fix genuinely requires editing outside the Target, stop and say so rather than silently widening scope.
 2. **Measure:** Run the Feedback Command.
 3. **Evaluate:** 
    - If the output is **green** (zero errors, tests pass, metric achieved), you are done.
-   - If the output remains **red**, return to Mutate and use the new error output for the next attempt.
+   - If the output remains **red**, return to Mutate and use the new error output for the next attempt. An iteration is consumed by a completed Measure that stays red. Build failures that prevent measurement don't count against the cap — but three consecutive ones should stop the loop and report.
 
 *Completion criterion:* The Feedback Command succeeds (**green**), OR you have completed the iteration cap (default: 5 failed iterations, unless the user specified a different cap, time limit, or cost limit).
 
 ## 3. Completion
 
 When the loop terminates:
-- If **green**, present a brief summary of the successful changes.
+- If **green**, present the baseline $\rightarrow$ final delta of the key metric and a brief summary of the successful changes. Green means the encoded gates pass — not that the artifact is correct. Before declaring done, do one qualitative pass over the actual output. Any fault you did not encode is invisible to the loop.
 - If capped at the iteration limit, present the most recent error output and explicitly ask the user for a new hypothesis or permission to continue.
 
 *Completion criterion:* The user is informed of the final state and the terminal is idle.
