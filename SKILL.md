@@ -1,11 +1,20 @@
-<skill>
-  <name>simple-experiment-loop</name>
-  <description>Use when the user wants to fix a failing test, resolve build errors, reduce bundle size, optimize a function, or run a TDD loop. Drives a fast, deterministic inner loop using local terminal commands.</description>
-</skill>
+---
+name: simple-experiment-loop
+description: Use when the user wants to fix a failing test, resolve build errors, reduce bundle size, optimize a function, or run a TDD loop. Drives a fast, deterministic inner loop using local terminal commands.
+---
 
 # Simple Experiment Loop
 
 A zero-admin skill for driving a **tight** inner loop. Use this for deterministic developer tasks where success is defined entirely by a terminal command. 
+
+If your success signal is subjective (e.g. aesthetic choices, generative art), convert it to objective gates first. A stochastic judge can go green by luck, oscillate forever, and invites reward-hacking where the loop optimizes for the judge's idiosyncrasies.
+
+## Designing your Feedback Command
+
+The loop is only as good as the command. 
+- **Multi-sample, not single-sample:** Judging one artifact chases noise; use fixed hold-out cases.
+- **Named faults, not a scalar:** `seed[0] primary_pct=3 (want 6..24)` maps onto a parameter; "7/10" is unactionable.
+- **Gates you cannot tune to pass.**
 
 ## 1. Baseline
 
@@ -20,18 +29,20 @@ Before changing any code, establish the **red** state.
 
 Execute the following **tight** loop without stopping to ask the user, until the command goes **green** or you hit the iteration cap.
 
+**INTEGRITY RULE:** Never edit the Feedback Command or loosen its thresholds to achieve green. If you believe the gate is wrong, stop and tell the user.
+
 1. **Mutate:** Edit the Target to resolve the specific errors identified in the previous run. Do not edit files outside the Target.
 2. **Measure:** Run the Feedback Command.
 3. **Evaluate:** 
    - If the output is **green** (zero errors, tests pass, metric achieved), you are done.
    - If the output remains **red**, return to Mutate and use the new error output for the next attempt.
 
-*Completion criterion:* The Feedback Command succeeds (**green**), OR you have completed 5 failed iterations.
+*Completion criterion:* The Feedback Command succeeds (**green**), OR you have completed the iteration cap (default: 5 failed iterations, unless the user specified a different cap, time limit, or cost limit).
 
 ## 3. Completion
 
 When the loop terminates:
 - If **green**, present a brief summary of the successful changes.
-- If capped at 5 failures, present the most recent error output and explicitly ask the user for a new hypothesis or permission to continue.
+- If capped at the iteration limit, present the most recent error output and explicitly ask the user for a new hypothesis or permission to continue.
 
 *Completion criterion:* The user is informed of the final state and the terminal is idle.
