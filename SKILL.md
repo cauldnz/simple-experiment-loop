@@ -20,7 +20,7 @@ The loop is only as good as the command.
 
 Before changing any code, establish the **red** state.
 
-1. Identify the **Target** (the file or files to be modified) and the **Feedback Command** (the terminal command that evaluates success, e.g., `npm test`, `pytest`, `cargo build`). Ask the user if these are not obvious.
+1. Identify the **Target** (the file or files to be modified) and the **Feedback Command** (the terminal command that evaluates success, e.g., `npm test`, `pytest`, `cargo build`). Ask the user if these are not obvious. If no Feedback Command exists yet, **author it before establishing the baseline.** Writing the gate is setup, not part of the loop — the "do not edit files outside the Target" rule applies only once the loop is running.
 2. Run the Feedback Command.
 
 *Completion criterion:* You have captured the terminal output showing the baseline failure, error count, or performance metric.
@@ -29,7 +29,7 @@ Before changing any code, establish the **red** state.
 
 Execute the following **tight** loop without stopping to ask the user, until the command goes **green** or you hit the iteration cap.
 
-**INTEGRITY RULE:** Never edit the Feedback Command or loosen its thresholds to achieve green. If you believe the gate is wrong, stop and tell the user.
+**INTEGRITY RULE:** Never edit the Feedback Command or loosen its thresholds to achieve green. Adding a **new, stricter** gate is legitimate; **loosening** an existing one to reach green is not. If you believe the gate is wrong, stop and tell the user.
 
 1. **Mutate:** Edit the Target to resolve the specific errors identified in the previous run. Do not edit files outside the Target.
 2. **Measure:** Run the Feedback Command.
