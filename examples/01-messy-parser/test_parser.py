@@ -7,6 +7,9 @@ def test_basic_split():
 def test_empty_fields():
     assert parse_csv_line("apple,,cherry") == ["apple", "", "cherry"]
 
+def test_empty_line_is_one_empty_field():
+    assert parse_csv_line("") == [""]
+
 def test_quoted_commas():
     # A naive split(',') will fail this test
     assert parse_csv_line('apple,"banana, and cherry",date') == ["apple", "banana, and cherry", "date"]

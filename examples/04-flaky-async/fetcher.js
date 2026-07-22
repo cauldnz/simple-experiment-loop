@@ -1,6 +1,4 @@
-// TODO: Add retry logic with exponential backoff (max 3 retries).
-// Currently fails immediately if the network drops.
-async function fetchWithRetry(networkCall) {
+async function fetchWithRetry(networkCall, sleep = ms => new Promise(resolve => setTimeout(resolve, ms))) {
     return await networkCall();
 }
 

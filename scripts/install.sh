@@ -28,11 +28,8 @@ install_for() {
     rm -rf "$dest"
   fi
 
-  mkdir -p "$target_dir"
-  cp -r "$SOURCE_DIR" "$dest"
-  
-  # Clean up git and examples from the installed skill so it's pure
-  rm -rf "$dest/.git" "$dest/examples" "$dest/scripts"
+  mkdir -p "$dest"
+  cp "$SOURCE_DIR/SKILL.md" "$dest/SKILL.md"
 
   # Convert YAML frontmatter to XML for Copilot
   if [ "$agent_type" = "copilot" ]; then

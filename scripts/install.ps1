@@ -29,18 +29,9 @@ function Install-For {
         New-Item -ItemType Directory -Path $TargetDir -Force | Out-Null
     }
 
-    Copy-Item -Recurse $SourceDir $Dest
-    
-    # Clean up non-skill files
-    $GitDir = Join-Path $Dest ".git"
-    $ExamplesDir = Join-Path $Dest "examples"
-    $ScriptsDir = Join-Path $Dest "scripts"
-    
-    if (Test-Path $GitDir) { Remove-Item -Recurse -Force $GitDir }
-    if (Test-Path $ExamplesDir) { Remove-Item -Recurse -Force $ExamplesDir }
-    if (Test-Path $ScriptsDir) { Remove-Item -Recurse -Force $ScriptsDir }
-
+    New-Item -ItemType Directory -Path $Dest | Out-Null
     $SkillPath = Join-Path $Dest "SKILL.md"
+    Copy-Item (Join-Path $SourceDir "SKILL.md") $SkillPath
 
     if ($AgentType -eq "copilot") {
         $Content = Get-Content $SkillPath -Raw

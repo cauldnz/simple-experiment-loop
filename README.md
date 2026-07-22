@@ -1,60 +1,90 @@
-# Simple Experiment Loop ⚡️
+# Simple Experiment Loop
 
-A high-velocity, zero-admin Copilot Skill for fast, feedback-driven inner-loop development.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Where enterprise frameworks focus on strict schemas and auditable tracking, `simple-experiment-loop` is designed purely for **inner-loop velocity**. 
-No manifests. No viewers. Just code, test, and refactor until the terminal goes green.
+A zero-admin skill for giving coding agents a tight, measurable inner loop:
 
-## 🔀 Two Modes of Use
+> establish red -> mutate -> measure -> repeat until green
 
-- **Search Mode:** You are stuck on a failing test or build error, and you need the agent to hill-climb until it finds a solution.
-- **Verification Mode:** You think you know the exact fix, but want to enforce rigour. The loop forces a measurable baseline before touching code, and proves the fix works rather than just asserting it.
+It is deliberately small. There are no manifests, viewers, orchestration layers, or persistent state. The agent works against one local terminal command and stops when that command succeeds or the iteration cap is reached.
 
-## 🚀 How it works
+## Why use it?
 
-The skill instructs your agent to run a strict Red/Green/Refactor loop:
-1. **Baseline:** Run the feedback command to see the failure.
-2. **Mutate:** Edit the code to fix the error.
-3. **Measure:** Run the feedback command again. 
-4. **Evaluate:** If green, stop. If red, loop again using the new terminal output.
+Modern coding agents often find the right change immediately. The value of the loop is not forcing extra attempts; it is requiring evidence:
 
-## 🛠️ Showcase Examples
+- reproduce the failure before editing;
+- freeze the files the agent may change;
+- protect the feedback gate from reward-hacking;
+- measure every mutation; and
+- report the baseline-to-final delta.
 
-We have provided a fleet of examples to demonstrate situations where an LLM will typically fail on the first try, proving the value of the autonomous feedback loop.
+Use **Search Mode** when the solution is uncertain and the agent needs to hill-climb through failures. Use **Verification Mode** when the likely fix is obvious but you still want proof that it works.
 
-### 🌟 Featured: The Messy CSV Parser (Edge-Case TDD)
-* `examples/01-messy-parser/`
-* **Goal:** `pytest test_parser.py`
-* **The Trap:** The agent will usually write a naive `line.split(',')`. The test suite will fail on edge cases like commas inside quotes. The agent must read the specific failed assertion, realize its regex is flawed, and iterate to use the `csv` module.
+## Featured example: 1,000x faster
 
-### ⏱️ The Performance Benchmark
-* `examples/02-performance/`
-* **Goal:** `pytest test_matcher.py`
-* **The Trap:** The naive `O(N^2)` loop is too slow and fails the 50ms budget assertion. The agent must loop until it realizes it needs an `O(1)` hash set approach.
+The performance challenge starts with a correct but quadratic duplicate matcher:
 
-### 🧹 The Strict Typings Janitor
-* `examples/03-strict-types/`
-* **Goal:** `npm test` (`tsc --noEmit`)
-* **The Trap:** No agent catches 100% of nested generic type errors in one shot. It fixes the obvious ones, runs the compiler, finds hidden `any` types deeper in the file, and loops until the compiler is silent.
+```text
+Target: matcher.py
+Feedback Command: python -m pytest -q test_matcher.py
 
-### 🔌 Flaky Async / Race Conditions
-* `examples/04-flaky-async/`
-* **Goal:** `npm test`
-* **The Trap:** The agent's first attempt usually misses exponential backoff or fails to await properly. The test output throws an `UnhandledPromiseRejection`, forcing the agent to adapt.
-
-## 📥 Installation
-
-This skill supports dual-installation for both **GitHub Copilot CLI** and **Claude Code**.
-
-### Windows (PowerShell)
-```powershell
-.\scripts\install.ps1
+RED   5000 matches in 878 ms (budget: 50 ms)
+MUTATE replace nested scans with set membership
+GREEN 5000 matches in 0.803 ms
 ```
 
-### Mac / Linux (Bash)
+The agent solved it in one mutation. That is a successful loop: the regression was reproduced, the 50 ms threshold came from the test contract, the change stayed inside the Target, and the improvement was measured rather than asserted.
+
+Try it in [`examples/02-performance`](examples/02-performance), or see [all four challenges](examples/README.md).
+
+## Install
+
+Clone the repository, then run the installer for your platform:
+
 ```bash
-chmod +x scripts/install.sh
+git clone https://github.com/cauldnz/simple-experiment-loop.git
+cd simple-experiment-loop
 ./scripts/install.sh
 ```
 
-The installer automatically copies the `SKILL.md` into both `~/.copilot/skills/` and `~/.claude/skills/` so it is instantly available to whichever agent you are running in your terminal.
+```powershell
+git clone https://github.com/cauldnz/simple-experiment-loop.git
+Set-Location simple-experiment-loop
+.\scripts\install.ps1
+```
+
+The installer writes the skill to both:
+
+- `~/.claude/skills/simple-experiment-loop/` with canonical YAML frontmatter; and
+- `~/.copilot/skills/simple-experiment-loop/` with the XML header expected by GitHub Copilot CLI.
+
+Existing installations are left untouched unless you explicitly pass `--force` on Bash or `-Force` on PowerShell.
+
+## Use
+
+Give your agent the Target and Feedback Command when they are known:
+
+```text
+Use the simple-experiment-loop skill.
+Target: matcher.py
+Feedback Command: python -m pytest -q test_matcher.py
+```
+
+If no feedback command exists, the skill allows the agent to author the gate before taking the red baseline. Once the loop starts, the gate and Target are frozen.
+
+The skill works best when feedback is deterministic and local: tests, compilers, linters, benchmarks, or bundle-size checks. For subjective work, first turn the desired qualities into fixed cases and actionable, objective faults.
+
+## Example fleet
+
+| Challenge | Feedback Command | Demonstrates |
+| --- | --- | --- |
+| [Messy CSV parser](examples/01-messy-parser) | `python -m pytest -q test_parser.py` | Edge cases expose a naive parser |
+| [Performance](examples/02-performance) | `python -m pytest -q test_matcher.py` | A hard budget drives an algorithmic change |
+| [Strict TypeScript](examples/03-strict-types) | `npm test` | Compiler feedback reveals faults progressively |
+| [Async retries](examples/04-flaky-async) | `npm test` | Named checks enforce backoff and retry limits |
+
+Each committed example begins red so another human or agent can run the loop themselves.
+
+## Design boundary
+
+Simplicity is the product. Changes should remove a demonstrated ambiguity or failure without adding ceremony. The maintainer invariants are documented in [`AGENTS.md`](AGENTS.md).
