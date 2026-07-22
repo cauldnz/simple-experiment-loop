@@ -1,0 +1,4 @@
+{
+  "name": "04-flaky-async",
+  "scripts": { "test": "node test.js" }
+}

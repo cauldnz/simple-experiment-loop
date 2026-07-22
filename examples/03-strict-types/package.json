@@ -1,0 +1,5 @@
+{
+  "name": "03-strict-types",
+  "scripts": { "test": "tsc --noEmit" },
+  "devDependencies": { "typescript": "^5.0.0" }
+}
